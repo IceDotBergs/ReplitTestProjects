@@ -4,7 +4,8 @@ import {
   LayoutDashboard, 
   ShoppingCart, 
   Package, 
-  BarChart3 
+  BarChart3,
+  Settings
 } from "lucide-react";
 
 const navigation = [
@@ -12,6 +13,7 @@ const navigation = [
   { name: "Sales", href: "/sales", icon: ShoppingCart },
   { name: "Products", href: "/products", icon: Package },
   { name: "Reports", href: "/reports", icon: BarChart3 },
+  { name: "Settings", href: "/settings", icon: Settings },
 ];
 
 export default function Sidebar() {
