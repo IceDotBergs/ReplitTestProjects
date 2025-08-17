@@ -102,6 +102,7 @@ export default function Settings() {
     { code: "AUD", symbol: "A$", name: "Australian Dollar" },
     { code: "JPY", symbol: "¥", name: "Japanese Yen" },
     { code: "INR", symbol: "₹", name: "Indian Rupee" },
+    { code: "PHP", symbol: "₱", name: "Philippine Peso" },
   ];
 
   const timezones = [
