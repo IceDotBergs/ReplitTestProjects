@@ -103,14 +103,14 @@ export default function Sales() {
         </div>
       </header>
 
-      <div className="p-6 overflow-y-auto h-full">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="p-6 h-[calc(100vh-80px)] overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
           {/* Product Catalog */}
-          <div className="lg:col-span-2">
-            <Card data-testid="product-catalog-card">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle>Products</CardTitle>
+          <div className="lg:col-span-2 overflow-y-auto pb-6">
+            <Card data-testid="product-catalog-card" className="border-none shadow-none bg-transparent">
+              <CardHeader className="px-0 pt-0">
+                <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                  <CardTitle className="text-lg font-bold">Products</CardTitle>
                   <div className="flex space-x-2">
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -119,19 +119,19 @@ export default function Sales() {
                         placeholder="Search products..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10"
+                        className="pl-10 w-64 bg-gray-50 border-gray-200"
                         data-testid="input-search-products"
                       />
                     </div>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-0">
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {isLoading ? (
                     Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="border border-gray-200 rounded-lg p-4">
-                        <Skeleton className="w-full h-32 rounded-md mb-3" />
+                      <div key={i} className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                        <Skeleton className="w-full h-32 rounded-xl mb-3" />
                         <Skeleton className="h-4 w-full mb-1" />
                         <Skeleton className="h-3 w-16 mb-2" />
                         <div className="flex items-center justify-between">
@@ -145,26 +145,29 @@ export default function Sales() {
                       <div
                         key={product.id}
                         data-testid={`product-card-${product.id}`}
-                        className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+                        className="group bg-white border border-gray-100 rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-primary/20 transition-all cursor-pointer overflow-hidden"
                         onClick={() => addToCart(product)}
                       >
-                        <img 
-                          src={product.imageUrl || ''} 
-                          alt={product.name}
-                          className="w-full h-32 object-cover rounded-md mb-3"
-                        />
-                        <h4 className="font-medium text-gray-800 text-sm" data-testid={`product-name-${product.id}`}>
+                        <div className="relative overflow-hidden rounded-xl mb-3 h-32">
+                          <img 
+                            src={product.imageUrl || ''} 
+                            alt={product.name}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors" />
+                        </div>
+                        <h4 className="font-bold text-gray-800 text-sm truncate mb-0.5" data-testid={`product-name-${product.id}`}>
                           {product.name}
                         </h4>
-                        <p className="text-gray-500 text-xs mb-2" data-testid={`product-category-${product.id}`}>
+                        <p className="text-gray-400 text-[10px] font-medium mb-2 uppercase tracking-wider" data-testid={`product-category-${product.id}`}>
                           {product.category}
                         </p>
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-gray-800" data-testid={`product-price-${product.id}`}>
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+                          <span className="font-bold text-primary text-sm" data-testid={`product-price-${product.id}`}>
                             {formatCurrency(parseFloat(product.price))}
                           </span>
-                          <span className="text-xs text-gray-500" data-testid={`product-stock-${product.id}`}>
-                            Stock: {product.stock}
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${product.stock <= 10 ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-500'}`} data-testid={`product-stock-${product.id}`}>
+                            {product.stock} left
                           </span>
                         </div>
                       </div>
@@ -176,7 +179,7 @@ export default function Sales() {
           </div>
 
           {/* Shopping Cart */}
-          <div>
+          <div className="h-full">
             <ShoppingCart
               cart={cart}
               onUpdateItem={updateCartItem}

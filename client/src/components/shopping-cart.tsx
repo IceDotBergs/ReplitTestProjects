@@ -104,27 +104,27 @@ export default function ShoppingCart({
           Cart
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4 mb-6">
+      <CardContent className="flex flex-col p-4 overflow-hidden h-[calc(100vh-200px)]">
+        <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-3 mb-6 custom-scrollbar">
           {cart.length === 0 ? (
-            <div className="text-center text-gray-500 py-8" data-testid="empty-cart">
+            <div className="text-center text-gray-500 py-12" data-testid="empty-cart">
               <CartIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-              <p>Your cart is empty</p>
+              <p className="font-medium">Your cart is empty</p>
               <p className="text-sm">Add products to start a sale</p>
             </div>
           ) : (
             cart.map((item) => (
-              <div key={item.product.id} className="grid grid-cols-[48px_1fr_auto_80px] gap-3 items-center py-2" data-testid={`cart-item-${item.product.id}`}>
+              <div key={item.product.id} className="grid grid-cols-[48px_1fr_auto_85px] gap-3 items-center p-3 border border-gray-100 rounded-xl bg-gray-50/50 hover:bg-gray-50 transition-colors" data-testid={`cart-item-${item.product.id}`}>
                 <img 
                   src={item.product.imageUrl || ''} 
                   alt={item.product.name}
-                  className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                  className="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-gray-200 shadow-sm"
                 />
                 <div className="min-w-0">
-                  <h4 className="font-medium text-sm truncate" data-testid={`cart-item-name-${item.product.id}`} title={item.product.name}>
+                  <h4 className="font-semibold text-xs truncate text-gray-800" data-testid={`cart-item-name-${item.product.id}`} title={item.product.name}>
                     {item.product.name}
                   </h4>
-                  <p className="text-xs text-gray-500 truncate" data-testid={`cart-item-price-${item.product.id}`}>
+                  <p className="text-[10px] text-gray-500 font-medium truncate" data-testid={`cart-item-price-${item.product.id}`}>
                     {formatCurrency(parseFloat(item.product.price))} each
                   </p>
                 </div>
@@ -132,33 +132,33 @@ export default function ShoppingCart({
                   <Button
                     size="icon"
                     variant="outline"
-                    className="h-7 w-7"
+                    className="h-6 w-6 rounded-md bg-white shadow-sm hover:bg-white"
                     onClick={() => onUpdateItem(item.product.id, item.quantity - 1)}
                     disabled={item.quantity <= 1}
                     data-testid={`button-decrease-${item.product.id}`}
                   >
-                    <Minus className="w-3 h-3" />
+                    <Minus className="w-2 h-2" />
                   </Button>
-                  <span className="w-8 text-center text-sm font-medium">
+                  <span className="w-6 text-center text-xs font-bold text-gray-700">
                     {item.quantity}
                   </span>
                   <Button
                     size="icon"
                     variant="outline"
-                    className="h-7 w-7"
+                    className="h-6 w-6 rounded-md bg-white shadow-sm hover:bg-white"
                     onClick={() => onUpdateItem(item.product.id, item.quantity + 1)}
                     data-testid={`button-increase-${item.product.id}`}
                   >
-                    <Plus className="w-3 h-3" />
+                    <Plus className="w-2 h-2" />
                   </Button>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-sm" data-testid={`cart-item-total-${item.product.id}`}>
+                  <p className="font-bold text-xs text-primary" data-testid={`cart-item-total-${item.product.id}`}>
                     {formatCurrency(item.total)}
                   </p>
                   <button
                     onClick={() => onRemoveItem(item.product.id)}
-                    className="text-[10px] text-red-500 hover:text-red-700 underline"
+                    className="text-[9px] text-red-400 hover:text-red-600 font-bold uppercase tracking-tighter transition-colors"
                     data-testid={`button-remove-${item.product.id}`}
                   >
                     Remove
@@ -169,7 +169,7 @@ export default function ShoppingCart({
           )}
         </div>
 
-        <div>
+        <div className="mt-auto space-y-4 bg-white pt-4 border-t border-gray-100">
           <Separator className="mb-4" />
           <div className="space-y-2 mb-4">
             <div className="flex justify-between text-sm">
@@ -186,9 +186,9 @@ export default function ShoppingCart({
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-3 px-1">
             <Button
-              className="w-full py-3 bg-secondary text-white hover:bg-secondary/90"
+              className="w-full py-6 text-base font-bold bg-primary text-white hover:bg-primary/90 shadow-md shadow-primary/20 rounded-xl transition-all active:scale-[0.98]"
               disabled={cart.length === 0 || processPaymentMutation.isPending}
               onClick={() => processPaymentMutation.mutate()}
               data-testid="button-complete-sale"
@@ -196,8 +196,8 @@ export default function ShoppingCart({
               {processPaymentMutation.isPending ? "Processing..." : "Complete Sale"}
             </Button>
             <Button
-              variant="outline"
-              className="w-full py-2"
+              variant="ghost"
+              className="w-full py-2 text-gray-400 hover:text-red-500 hover:bg-red-50 font-semibold text-xs transition-colors"
               onClick={onClearCart}
               disabled={cart.length === 0}
               data-testid="button-clear-cart"
