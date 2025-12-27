@@ -96,13 +96,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedTransaction = insertTransactionSchema.parse(transaction);
       const validatedItems = z.array(insertTransactionItemSchema).parse(items);
       
-      const newTransaction = await storage.createTransaction(validatedTransaction);
+      const newTransaction = await storage.createTransaction({
+        ...validatedTransaction,
+        total: validatedTransaction.total.toString(),
+        subtotal: validatedTransaction.subtotal.toString(),
+        tax: validatedTransaction.tax.toString(),
+      });
       
       // Create transaction items
       for (const item of validatedItems) {
         await storage.createTransactionItem({
           ...item,
           transactionId: newTransaction.id,
+          price: item.price.toString(),
+          total: item.total.toString(),
         });
         
         // Update product stock

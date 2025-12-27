@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,6 +29,22 @@ ChartJS.register(
 );
 
 export default function Dashboard() {
+  const [currencySymbol, setCurrencySymbol] = useState("$");
+  const [currencyCode, setCurrencyCode] = useState("USD");
+
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('posSettings');
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed.currencySymbol) setCurrencySymbol(parsed.currencySymbol);
+        if (parsed.currency) setCurrencyCode(parsed.currency);
+      } catch (e) {
+        console.error("Failed to parse settings", e);
+      }
+    }
+  }, []);
+
   const { data: stats, isLoading: statsLoading } = useQuery<SalesStats>({
     queryKey: ["/api/analytics/stats"],
   });
@@ -47,8 +64,8 @@ export default function Dashboard() {
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
-    }).format(amount);
+      currency: currencyCode,
+    }).format(amount).replace(/^[A-Z]{3}/, currencySymbol);
   };
 
   const formatTime = (date: Date) => {
@@ -80,6 +97,13 @@ export default function Dashboard() {
     plugins: {
       legend: {
         display: false
+      },
+      tooltip: {
+        callbacks: {
+          label: (context: any) => {
+            return `Sales: ${formatCurrency(context.parsed.y)}`;
+          }
+        }
       }
     },
     scales: {

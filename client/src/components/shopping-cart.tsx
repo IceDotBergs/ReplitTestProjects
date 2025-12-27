@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,6 @@ interface ShoppingCartProps {
   onClearCart: () => void;
 }
 
-const TAX_RATE = 0.085; // 8.5% tax
-
 export default function ShoppingCart({
   cart,
   onUpdateItem,
@@ -25,9 +24,26 @@ export default function ShoppingCart({
   onClearCart,
 }: ShoppingCartProps) {
   const { toast } = useToast();
+  const [currencySymbol, setCurrencySymbol] = useState("$");
+  const [currencyCode, setCurrencyCode] = useState("USD");
+  const [taxRate, setTaxRate] = useState(0.085);
+
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('posSettings');
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed.currencySymbol) setCurrencySymbol(parsed.currencySymbol);
+        if (parsed.currency) setCurrencyCode(parsed.currency);
+        if (parsed.taxRate !== undefined) setTaxRate(parsed.taxRate / 100);
+      } catch (e) {
+        console.error("Failed to parse settings", e);
+      }
+    }
+  }, []);
 
   const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
-  const tax = subtotal * TAX_RATE;
+  const tax = subtotal * taxRate;
   const total = subtotal + tax;
 
   const processPaymentMutation = useMutation({
@@ -56,7 +72,7 @@ export default function ShoppingCart({
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       toast({
         title: "Success",
-        description: `Sale completed! Total: $${total.toFixed(2)}`,
+        description: `Sale completed! Total: ${formatCurrency(total)}`,
       });
       onClearCart();
     },
@@ -70,10 +86,14 @@ export default function ShoppingCart({
   });
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currencyCode,
+      }).format(amount).replace(/^[A-Z]{3}/, currencySymbol);
+    } catch (e) {
+      return `${currencySymbol}${amount.toFixed(2)}`;
+    }
   };
 
   return (
@@ -157,7 +177,7 @@ export default function ShoppingCart({
               <span data-testid="cart-subtotal">{formatCurrency(subtotal)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Tax (8.5%):</span>
+              <span className="text-gray-600">Tax ({ (taxRate * 100).toFixed(1) }%):</span>
               <span data-testid="cart-tax">{formatCurrency(tax)}</span>
             </div>
             <div className="flex justify-between font-semibold text-lg border-t border-gray-200 pt-2">
