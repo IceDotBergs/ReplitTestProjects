@@ -67,9 +67,13 @@ export default function ShoppingCart({
       return apiRequest('POST', '/api/transactions', transactionData);
     },
     onSuccess: () => {
+      // Invalidate all relevant queries to ensure UI updates
       queryClient.invalidateQueries({ queryKey: ["/api/transactions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/trending"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics/daily-sales"] });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      
       toast({
         title: "Success",
         description: `Sale completed! Total: ${formatCurrency(total)}`,

@@ -29,15 +29,18 @@ export default function Transactions() {
 
   const { data: transactions, isLoading } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
+    refetchOnWindowFocus: true,
   });
 
   const { data: transactionItems, isLoading: itemsLoading } = useQuery<TransactionItem[]>({
     queryKey: ["/api/transactions", selectedTransaction?.id, "items"],
     enabled: !!selectedTransaction,
+    refetchOnWindowFocus: true,
   });
 
   const { data: products } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+    refetchOnWindowFocus: true,
   });
 
   const formatCurrency = (amount: number | string) => {

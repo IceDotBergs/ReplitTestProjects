@@ -47,18 +47,22 @@ export default function Dashboard() {
 
   const { data: stats, isLoading: statsLoading } = useQuery<SalesStats>({
     queryKey: ["/api/analytics/stats"],
+    refetchOnWindowFocus: true,
   });
 
   const { data: trendingProducts, isLoading: trendingLoading } = useQuery<TrendingProduct[]>({
     queryKey: ["/api/analytics/trending"],
+    refetchOnWindowFocus: true,
   });
 
   const { data: dailySales, isLoading: salesLoading } = useQuery<Array<{ date: string; sales: number }>>({
     queryKey: ["/api/analytics/daily-sales"],
+    refetchOnWindowFocus: true,
   });
 
   const { data: transactions, isLoading: transactionsLoading } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
+    refetchOnWindowFocus: true,
   });
 
   const formatCurrency = (amount: number) => {

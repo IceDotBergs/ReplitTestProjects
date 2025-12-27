@@ -61,24 +61,29 @@ export default function Reports() {
     }
   };
 
-  const { data: stats, isLoading: statsLoading } = useQuery<SalesStats>({
+  const { data: stats, isLoading: statsLoading } = useQuery<SalesStats>({ 
     queryKey: ["/api/analytics/stats"],
+    refetchOnWindowFocus: true,
   });
 
   const { data: dailySales, isLoading: salesLoading } = useQuery<Array<{ date: string; sales: number }>>({
     queryKey: ["/api/analytics/daily-sales", { days: dateRange }],
+    refetchOnWindowFocus: true,
   });
 
   const { data: trendingProducts, isLoading: trendingLoading } = useQuery<TrendingProduct[]>({
     queryKey: ["/api/analytics/trending", { limit: "10" }],
+    refetchOnWindowFocus: true,
   });
 
   const { data: transactions, isLoading: transactionsLoading } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
+    refetchOnWindowFocus: true,
   });
 
   const { data: products, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+    refetchOnWindowFocus: true,
   });
 
   // Sales trend chart data
