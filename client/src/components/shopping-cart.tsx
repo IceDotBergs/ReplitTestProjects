@@ -94,60 +94,55 @@ export default function ShoppingCart({
             </div>
           ) : (
             cart.map((item) => (
-              <div key={item.product.id} className="flex items-center space-x-3 py-2" data-testid={`cart-item-${item.product.id}`}>
+              <div key={item.product.id} className="grid grid-cols-[48px_1fr_auto_80px] gap-3 items-center py-2" data-testid={`cart-item-${item.product.id}`}>
                 <img 
                   src={item.product.imageUrl || ''} 
                   alt={item.product.name}
-                  className="w-12 h-12 rounded-lg object-cover"
+                  className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
                 />
-                <div className="flex-1">
-                  <h4 className="font-medium text-sm" data-testid={`cart-item-name-${item.product.id}`}>
+                <div className="min-w-0">
+                  <h4 className="font-medium text-sm truncate" data-testid={`cart-item-name-${item.product.id}`} title={item.product.name}>
                     {item.product.name}
                   </h4>
-                  <p className="text-sm text-gray-500" data-testid={`cart-item-price-${item.product.id}`}>
+                  <p className="text-xs text-gray-500 truncate" data-testid={`cart-item-price-${item.product.id}`}>
                     {formatCurrency(parseFloat(item.product.price))} each
                   </p>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-1 justify-self-center">
                   <Button
-                    size="sm"
+                    size="icon"
                     variant="outline"
+                    className="h-7 w-7"
                     onClick={() => onUpdateItem(item.product.id, item.quantity - 1)}
                     disabled={item.quantity <= 1}
                     data-testid={`button-decrease-${item.product.id}`}
                   >
                     <Minus className="w-3 h-3" />
                   </Button>
-                  <Input
-                    type="number"
-                    value={item.quantity}
-                    onChange={(e) => onUpdateItem(item.product.id, parseInt(e.target.value) || 1)}
-                    className="w-16 text-center"
-                    min="1"
-                    data-testid={`input-quantity-${item.product.id}`}
-                  />
+                  <span className="w-8 text-center text-sm font-medium">
+                    {item.quantity}
+                  </span>
                   <Button
-                    size="sm"
+                    size="icon"
                     variant="outline"
+                    className="h-7 w-7"
                     onClick={() => onUpdateItem(item.product.id, item.quantity + 1)}
                     data-testid={`button-increase-${item.product.id}`}
                   >
                     <Plus className="w-3 h-3" />
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onRemoveItem(item.product.id)}
-                    className="text-red-600 hover:text-red-800"
-                    data-testid={`button-remove-${item.product.id}`}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold" data-testid={`cart-item-total-${item.product.id}`}>
+                  <p className="font-semibold text-sm" data-testid={`cart-item-total-${item.product.id}`}>
                     {formatCurrency(item.total)}
                   </p>
+                  <button
+                    onClick={() => onRemoveItem(item.product.id)}
+                    className="text-[10px] text-red-500 hover:text-red-700 underline"
+                    data-testid={`button-remove-${item.product.id}`}
+                  >
+                    Remove
+                  </button>
                 </div>
               </div>
             ))
