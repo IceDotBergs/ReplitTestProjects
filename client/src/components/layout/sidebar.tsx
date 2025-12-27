@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { 
   LayoutDashboard, 
   ShoppingCart, 
+  ReceiptText,
   Package, 
   BarChart3,
   Settings
@@ -11,6 +12,7 @@ import {
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Sales", href: "/sales", icon: ShoppingCart },
+  { name: "Transactions", href: "/transactions", icon: ReceiptText },
   { name: "Products", href: "/products", icon: Package },
   { name: "Reports", href: "/reports", icon: BarChart3 },
   { name: "Settings", href: "/settings", icon: Settings },

@@ -130,6 +130,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/transactions/:id/items", async (req, res) => {
+    try {
+      const items = await storage.getTransactionItems(req.params.id);
+      res.json(items);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch transaction items" });
+    }
+  });
+
   // Analytics routes
   app.get("/api/analytics/stats", async (req, res) => {
     try {
