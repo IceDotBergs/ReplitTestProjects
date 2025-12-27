@@ -92,6 +92,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/transactions", async (req, res) => {
     try {
       const { transaction, items } = req.body;
+      console.log("Received transaction body:", { transaction, items });
       
       const validatedTransaction = insertTransactionSchema.parse(transaction);
       const validatedItems = z.array(insertTransactionItemSchema).parse(items);
@@ -101,6 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         total: validatedTransaction.total.toString(),
         subtotal: validatedTransaction.subtotal.toString(),
         tax: validatedTransaction.tax.toString(),
+        itemCount: items.reduce((sum: number, item: any) => sum + item.quantity, 0),
       });
       
       // Create transaction items

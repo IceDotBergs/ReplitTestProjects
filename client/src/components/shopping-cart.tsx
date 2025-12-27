@@ -64,6 +64,7 @@ export default function ShoppingCart({
         }))
       };
 
+      console.log("Sending transaction data:", transactionData);
       return apiRequest('POST', '/api/transactions', transactionData);
     },
     onSuccess: () => {
