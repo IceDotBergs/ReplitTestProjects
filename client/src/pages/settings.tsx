@@ -35,6 +35,7 @@ interface POSSettings {
 
 export default function Settings() {
   const { toast } = useToast();
+  const [hasChanges, setHasChanges] = useState(false);
   
   const [settings, setSettings] = useState<POSSettings>({
     storeName: "RetailPro",
