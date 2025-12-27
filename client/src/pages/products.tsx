@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,33 @@ export default function Products() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [currencySymbol, setCurrencySymbol] = useState("$");
+  const [currencyCode, setCurrencyCode] = useState("USD");
   const { toast } = useToast();
+
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('posSettings');
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed.currencySymbol) setCurrencySymbol(parsed.currencySymbol);
+        if (parsed.currency) setCurrencyCode(parsed.currency);
+      } catch (e) {
+        console.error("Failed to parse settings", e);
+      }
+    }
+  }, []);
+
+  const formatCurrency = (amount: number) => {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currencyCode,
+      }).format(amount).replace(/^[A-Z]{3}/, currencySymbol);
+    } catch (e) {
+      return `${currencySymbol}${amount.toFixed(2)}`;
+    }
+  };
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products", { search: searchQuery, category: categoryFilter === "all" ? "" : categoryFilter }],
@@ -198,7 +224,7 @@ export default function Products() {
                           {product.category}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-testid={`product-price-${product.id}`}>
-                          ${parseFloat(product.price).toFixed(2)}
+                          {formatCurrency(parseFloat(product.price))}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-testid={`product-stock-${product.id}`}>
                           {product.stock}

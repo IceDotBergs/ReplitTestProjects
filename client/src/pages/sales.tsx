@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,32 @@ import { Search } from "lucide-react";
 export default function Sales() {
   const [searchQuery, setSearchQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [currencySymbol, setCurrencySymbol] = useState("$");
+  const [currencyCode, setCurrencyCode] = useState("USD");
+
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('posSettings');
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed.currencySymbol) setCurrencySymbol(parsed.currencySymbol);
+        if (parsed.currency) setCurrencyCode(parsed.currency);
+      } catch (e) {
+        console.error("Failed to parse settings", e);
+      }
+    }
+  }, []);
+
+  const formatCurrency = (amount: number) => {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currencyCode,
+      }).format(amount).replace(/^[A-Z]{3}/, currencySymbol);
+    } catch (e) {
+      return `${currencySymbol}${amount.toFixed(2)}`;
+    }
+  };
 
   const { data: products, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products", { search: searchQuery }],
@@ -135,7 +161,7 @@ export default function Sales() {
                         </p>
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-gray-800" data-testid={`product-price-${product.id}`}>
-                            ${parseFloat(product.price).toFixed(2)}
+                            {formatCurrency(parseFloat(product.price))}
                           </span>
                           <span className="text-xs text-gray-500" data-testid={`product-stock-${product.id}`}>
                             Stock: {product.stock}

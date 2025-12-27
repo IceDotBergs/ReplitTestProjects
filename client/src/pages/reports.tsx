@@ -1,10 +1,10 @@
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar, Download, TrendingUp, DollarSign, ShoppingCart, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
 import { Line, Bar, Doughnut } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -34,6 +34,32 @@ ChartJS.register(
 
 export default function Reports() {
   const [dateRange, setDateRange] = useState("7");
+  const [currencySymbol, setCurrencySymbol] = useState("$");
+  const [currencyCode, setCurrencyCode] = useState("USD");
+
+  useEffect(() => {
+    const savedSettings = localStorage.getItem('posSettings');
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        if (parsed.currencySymbol) setCurrencySymbol(parsed.currencySymbol);
+        if (parsed.currency) setCurrencyCode(parsed.currency);
+      } catch (e) {
+        console.error("Failed to parse settings", e);
+      }
+    }
+  }, []);
+
+  const formatCurrency = (amount: number) => {
+    try {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: currencyCode,
+      }).format(amount).replace(/^[A-Z]{3}/, currencySymbol);
+    } catch (e) {
+      return `${currencySymbol}${amount.toFixed(2)}`;
+    }
+  };
 
   const { data: stats, isLoading: statsLoading } = useQuery<SalesStats>({
     queryKey: ["/api/analytics/stats"],
@@ -54,13 +80,6 @@ export default function Reports() {
   const { data: products, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
-  };
 
   // Sales trend chart data
   const salesChartData = {
